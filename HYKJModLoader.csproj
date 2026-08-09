@@ -15,6 +15,8 @@
     <Compile Update="Component/NewComponentCraftingTable.cs" />
     <Compile Update="Component/ComponentNewGui.cs" />
     <Compile Update="Dialog/HykjMenu.cs" />
+    <Compile Update="Dialog/AnnouncementDialog.cs" />
+    <Compile Update="Manager/AnnouncementManager.cs" />
     <Compile Update="Subsystem/NewSubsystemCraftingTable.cs" />
     <Compile Update="Subsystem/SubsystemClayKilnBlockBehavior.cs" />
     <Compile Update="Subsystem/SubsystemCorpseManager.cs" />

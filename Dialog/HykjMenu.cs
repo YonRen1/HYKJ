@@ -4,8 +4,6 @@ using Engine;
 using System;
 using Engine.Media;
 using Random = Game.Random;
-using System.Net.Http;
-using System.Threading.Tasks;
 
 namespace HYKJ
 {
@@ -491,67 +489,5 @@ namespace HYKJ
                 DialogsManager.ShowDialog(null, new MessageDialog(title_b, LiShi, LanguageControl.Ok, null, null));
             }
         }
-    }
-    public class GxUpdate
-    {
-        public void Update() { }
-
-        public static async Task ShowUpdate()
-        {
-            try
-            {
-                string title = LanguageControl.Get("ModGui", "1");
-                string text = await GetContentFromUrl("https://gitee.com/YonRen/Survivalcraft2-HYKJ/raw/master/Announcement.txt");
-
-                DialogsManager.ShowDialog(null, new GXDialog(title, text, delegate ()
-                {
-                    SettingsManager.BulletinTime = MotdManager.m_bulletin.Time;
-                }));
-                MotdManager.CanShowBulletin = false;
-            }
-            catch (Exception ex)
-            {
-                Log.Warning("[HYKJ]:公告弹窗失败，原因: " + ex.Message);
-                //失败弹窗
-                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("ModGui", "2"), LanguageControl.Get("ModGui", "3"), LanguageControl.Ok, null, null));
-            }
-        }
-
-        private static async Task<string> GetContentFromUrl(string url)
-        {
-            using (HttpClient client = new HttpClient())
-            {
-                string urlContent = await client.GetStringAsync(url);
-                return urlContent;
-            }
-        }
-    }
-    public class GXDialog : Dialog
-    {
-        public GXDialog(string title, string content, Action action)
-        {
-            XElement xelement = ContentManager.Get<XElement>("HYKJDialogs/GXDialog", null);
-            base.LoadContents(this, xelement);
-            this.m_okButton = this.Children.Find<ButtonWidget>("OkButton", true);
-            this.m_titleLabel = this.Children.Find<LabelWidget>("TitleLabel", true);
-            this.m_contentLabel = this.Children.Find<LabelWidget>("ContentLabel", true);
-            this.m_okButton.IsVisible = true;
-            this.m_titleLabel.Text = title;
-            this.m_contentLabel.Text = content;
-            this.Action = action;
-        }
-
-        public override void Update()
-        {
-            if (this.m_okButton.IsClicked)
-            {
-                DialogsManager.HideDialog(this);
-            }
-        }
-        public LabelWidget m_titleLabel;
-        public LabelWidget m_contentLabel;
-        public LabelWidget m_buttonLabel;
-        public ButtonWidget m_okButton;
-        public Action Action;
     }
 }

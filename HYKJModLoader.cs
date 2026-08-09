@@ -48,7 +48,18 @@ namespace HYKJ
             ModsManager.RegisterHook("OnMinerHit2", this);
 
             CorpseManager.LoadConfig(); // 加载尸体配置
+            AnnouncementManager.Initialize(); // 游戏加载时后台拉取远程公告
         }
+
+        /// <summary>
+        /// 模组设置保存时执行（ModSettings.xml）
+        /// </summary>
+        public override void SaveSettings(XElement xElement) => AnnouncementManager.SaveSettings(xElement);
+
+        /// <summary>
+        /// 模组设置加载时执行（ModSettings.xml）
+        /// </summary>
+        public override void LoadSettings(XElement xElement) => AnnouncementManager.LoadSettings(xElement);
 
         /// <summary>
         /// 当Project被加载时执行
@@ -145,9 +156,11 @@ namespace HYKJ
         /// <param name="widget"></param>
         public override void AfterWidgetUpdate(Widget widget)
         {
-            // 只处理主菜单屏幕
+            // 主界面：优先判定新公告自动弹窗（需在 Tick() 更新本地缓存之前，否则条件会失效）
             if (widget is MainMenuScreen mainMenuScreen)
             {
+                AnnouncementManager.TickMainMenu();
+
                 if (modButton == null && hykjButton == null)
                 {
                     modButton = mainMenuScreen.Children.Find<BevelledButtonWidget>("ModButton", true);
@@ -155,13 +168,17 @@ namespace HYKJ
                 }
                 if (modButton != null && modButton.IsClicked)
                 {
-                    GxUpdate.ShowUpdate();
+                    // 公告按钮：读取本地缓存弹窗（不联网）
+                    AnnouncementManager.ShowFromCache();
                 }
                 if (hykjButton != null && hykjButton.IsClicked)
                 {
                     HYKJUpdate.ShowUpdate();
                 }
             }
+
+            // 任意界面：远程公告获取完成后，把最新公告缓存进本地 ModSettings.xml
+            AnnouncementManager.Tick();
         }
 
         /// <summary>
