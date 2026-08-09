@@ -498,14 +498,23 @@ namespace HYKJ
 
         public static async Task ShowUpdate()
         {
-            string title = LanguageControl.Get("ModGui", "1");
-            string text = await GetContentFromUrl("https://gitee.com/YonRen/Survivalcraft2-HYKJ/raw/master/%E6%9B%B4%E6%96%B0%E5%86%85%E5%AE%B9.txt");
-
-            DialogsManager.ShowDialog(null, new GXDialog(title, text, delegate ()
+            try
             {
-                SettingsManager.BulletinTime = MotdManager.m_bulletin.Time;
-            }));
-            MotdManager.CanShowBulletin = false;
+                string title = LanguageControl.Get("ModGui", "1");
+                string text = await GetContentFromUrl("https://gitee.com/YonRen/Survivalcraft2-HYKJ/raw/master/Announcement.txt");
+
+                DialogsManager.ShowDialog(null, new GXDialog(title, text, delegate ()
+                {
+                    SettingsManager.BulletinTime = MotdManager.m_bulletin.Time;
+                }));
+                MotdManager.CanShowBulletin = false;
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[HYKJ]:公告弹窗失败，原因: " + ex.Message);
+                //失败弹窗
+                DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("ModGui", "2"), LanguageControl.Get("ModGui", "3"), LanguageControl.Ok, null, null));
+            }
         }
 
         private static async Task<string> GetContentFromUrl(string url)

@@ -8,6 +8,8 @@
 *.db
 *.bak
 *.CSharpShellProjData.db
+Survivalcraft/
+Quoted/
 
 # IDE
 .vs/

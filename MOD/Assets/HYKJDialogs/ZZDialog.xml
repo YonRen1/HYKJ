@@ -27,7 +27,7 @@
                                   <StackPanelWidget Direction="Vertical" HorizontalAlignment="Near" VerticalAlignment="Center">
                                      <LabelWidget Text="郭丞_IronPat" Color="64, 192, 64" FontScale="1.0" HorizontalAlignment="Near" DropShadow="true"/>
                                      <LabelWidget Text="QQ：3761408279" FontScale="0.9" HorizontalAlignment="Near" DropShadow="true"/>
-                                     <LabelWidget Text="制作组先行策划，审查大部分内容，策划功能“亿”种，并规划模组发展方向" FontScale="1.0" HorizontalAlignment="Near" DropShadow="true"/>
+                                     <LabelWidget Text="制作组先行策划，审查大部分内容，策划功\n能“亿”种，并规划模组发展方向" FontScale="1.0" HorizontalAlignment="Near" DropShadow="true"/>
                                   </StackPanelWidget>
 				              </StackPanelWidget>
 
