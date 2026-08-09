@@ -21,7 +21,16 @@
                                      <LabelWidget Text="主开发者，完成模组的大部分工作" FontScale="1.0" HorizontalAlignment="Near" DropShadow="true"/>
                                   </StackPanelWidget>
 				              </StackPanelWidget>
-				              
+
+							  <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Near" VerticalAlignment="Center">
+                                  <RectangleWidget FillColor="255, 255, 255" Margin="10, 5" OutlineColor="0, 0, 0, 0" Size="100, 100" Subtexture="{HYKJTextures/Developer/Guocheng}" HorizontalAlignment="Near" VerticalAlignment="Center"/>
+                                  <StackPanelWidget Direction="Vertical" HorizontalAlignment="Near" VerticalAlignment="Center">
+                                     <LabelWidget Text="郭丞_IronPat" Color="64, 192, 64" FontScale="1.0" HorizontalAlignment="Near" DropShadow="true"/>
+                                     <LabelWidget Text="QQ：3761408279" FontScale="0.9" HorizontalAlignment="Near" DropShadow="true"/>
+                                     <LabelWidget Text="制作组先行策划，审查大部分内容，策划功能“亿”种，并规划模组发展方向" FontScale="1.0" HorizontalAlignment="Near" DropShadow="true"/>
+                                  </StackPanelWidget>
+				              </StackPanelWidget>
+
 				              <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Near" VerticalAlignment="Center">
                                   <RectangleWidget FillColor="255, 255, 255" Margin="10, 5" OutlineColor="0, 0, 0, 0" Size="100, 100" Subtexture="{HYKJTextures/Developer/LiXiang}" HorizontalAlignment="Near" VerticalAlignment="Center"/>
                                   <StackPanelWidget Direction="Vertical" HorizontalAlignment="Near" VerticalAlignment="Center">
