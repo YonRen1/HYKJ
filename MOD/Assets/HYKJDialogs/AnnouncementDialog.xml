@@ -4,7 +4,9 @@
 		<StackPanelWidget Direction="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0, 5">
 			<StackPanelWidget Direction="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <CanvasWidget Size="700, 40" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <LabelWidget Name="DateLabel" Text="" Color="200, 200, 200" FontScale="0.7" HorizontalAlignment="Near" Margin="0, 20"/>
                     <LabelWidget Name="TitleLabel" Text="" Margin="5, 5" HorizontalAlignment="Center"/>
+                    <BevelledButtonWidget Name="OkButton" Text="X" Style="{Styles/ButtonStyle_40x20}" IsVisible="true" HorizontalAlignment="Far" Margin="0, 0"/>
                 </CanvasWidget>
 			</StackPanelWidget>
 			<CanvasWidget Size="730, 375" Margin="20, 3">
@@ -12,20 +14,11 @@
 				<ScrollPanelWidget Name="ScrollPanel" Direction="Vertical" Margin="3, 3" ClampToBounds="true">
 					<CanvasWidget HorizontalAlignment="Center" VerticalAlignment="Center">
 						<StackPanelWidget Direction="Vertical" HorizontalAlignment="Center" Margin="10, 0" >
-                            <LabelWidget Name="DateLabel" Text="" Color="200, 200, 200" FontScale="0.7" HorizontalAlignment="Center" TextAnchor="HorizontalCenter" />
                             <LabelWidget Name="ContentLabel" Text=""  Color="255, 255, 255" HorizontalAlignment="Center" TextAnchor="HorizontalCenter" WordWrap="true" />
 						</StackPanelWidget>
 					</CanvasWidget>
 				</ScrollPanelWidget>
 			</CanvasWidget>
-            <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <CanvasWidget Size="700, 30">
-                   <StackPanelWidget Direction="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                       <BevelledButtonWidget Name="LinkButton" Text="打开链接" Style="{Styles/ButtonStyle_70x20}" IsVisible="false" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                       <BevelledButtonWidget Name="OkButton" Text="确定" Style="{Styles/ButtonStyle_40x20}" IsVisible="true" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10, 0"/>
-                   </StackPanelWidget>
-                </CanvasWidget>
-            </StackPanelWidget>
         </StackPanelWidget>
 	</CanvasWidget>
 </CanvasWidget>

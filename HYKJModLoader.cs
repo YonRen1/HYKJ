@@ -75,7 +75,7 @@ namespace HYKJ
             if (m_subsystemTimeOfDay.DayDuration != 1800f)
             {
                 m_subsystemTimeOfDay.DayDuration = 1800f;
-                Log.Warning("[HYKJ]:一天时长修改为1800");
+                Log.Warning("[HYKJ] 一天时长修改为1800");
             }
         }
 

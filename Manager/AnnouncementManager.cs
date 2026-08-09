@@ -27,9 +27,6 @@ namespace HYKJ
         /// <summary>公告附带链接（可为空，为空时弹窗不显示链接按钮）</summary>
         public string Url;
 
-        /// <summary>链接按钮文字（为空时使用默认文案）</summary>
-        public string UrlText;
-
         public string DisplayTitle => string.IsNullOrEmpty(Title) ? "荒野科技公告" : Title;
 
         public override string ToString() => $"Id={Id}, Title={Title}, Date={Date}";
@@ -126,7 +123,6 @@ namespace HYKJ
             string content = GetString(root, "Content");
             string date = GetString(root, "Date");
             string url = GetString(root, "Url");
-            string urlText = GetString(root, "UrlText");
             if (string.IsNullOrEmpty(content)) return null; // 没有正文的公告没有意义
             if (string.IsNullOrEmpty(id))
             {
@@ -139,8 +135,7 @@ namespace HYKJ
                 Title = title,
                 Content = content,
                 Date = date,
-                Url = url,
-                UrlText = urlText
+                Url = url
             };
         }
 
@@ -298,7 +293,6 @@ namespace HYKJ
                     Title = XmlUtils.GetAttributeValue<string>(node, "Title", string.Empty),
                     Date = XmlUtils.GetAttributeValue<string>(node, "Date", string.Empty),
                     Url = XmlUtils.GetAttributeValue<string>(node, "Url", string.Empty),
-                    UrlText = XmlUtils.GetAttributeValue<string>(node, "UrlText", string.Empty),
                     Content = node.Element("Content")?.Value ?? string.Empty
                 };
                 Log.Information($"[HYKJ] 读取本地公告缓存: {Local}");
@@ -322,8 +316,7 @@ namespace HYKJ
             XmlUtils.SetAttributeValue(node, "Title", info.Title);
             XmlUtils.SetAttributeValue(node, "Date", info.Date);
             XmlUtils.SetAttributeValue(node, "Url", info.Url);
-            XmlUtils.SetAttributeValue(node, "UrlText", info.UrlText);
-            node.Add(new XElement("Content", info.Content ?? string.Empty));
+            node.Add(new XElement("Content", new XCData(info.Content ?? string.Empty)));
             xElement.Add(node);
         }
     }
