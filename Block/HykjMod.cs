@@ -518,43 +518,100 @@ namespace HYKJ
         {
         }
     }
-    public class emBlock : Block
+    //犀牛头颅
+    public class RhinoHeadBlock : Block
     {
         public static int Index = 337;
 
-        public BlockMesh m_blockMesh = new();
-
+        public BlockMesh[] m_blockMeshesByData = new BlockMesh[4];
+        
         public BlockMesh m_standaloneBlockMesh = new();
 
         public int m_textureCount;
-
         public Texture2D texture;
 
         public override BlockDebrisParticleSystem CreateDebrisParticleSystem(SubsystemTerrain subsystemTerrain, Vector3 position, int value, float strength)
         {
             return new BlockDebrisParticleSystem(subsystemTerrain, position, strength, DestructionDebrisScale, Color.White, GetFaceTextureSlot(1, value), texture);
         }
+
         public override void Initialize()
         {
-            texture = ContentManager.Get<Texture2D>("HYKJTextures/犀牛头颅");
+            texture = ContentManager.Get<Texture2D>("HYKJTextures/RhinoHeadBlock");
+            Model model = ContentManager.Get<Model>("Models/RhinoHeadBlock");
+            ModelMesh modelMesh = model.FindMesh("Head"); // 获取头部网格
+            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(modelMesh.ParentBone);
 
-            Model model = ContentManager.Get<Model>("Models/犀牛头颅");
-            Matrix boneAbsoluteTransform = BlockMesh.GetBoneAbsoluteTransform(model.FindMesh("Head").ParentBone);
-            m_blockMesh.AppendModelMeshPart(model.FindMesh("Head").MeshParts[0], boneAbsoluteTransform * Matrix.CreateTranslation(0.5f, 0f, 0.5f), makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
-            m_standaloneBlockMesh.AppendModelMeshPart(model.FindMesh("Head").MeshParts[0], boneAbsoluteTransform * Matrix.CreateTranslation(0f, -0.5f, 0f), makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
+            // 循环构建 4 个方向的网格
+            for (int i = 0; i < 4; i++)
+            {
+                m_blockMeshesByData[i] = new BlockMesh();
+                Matrix transform = Matrix.Identity;
+                // 围绕 Y 轴旋转 i*90°，然后平移到格子中心 (0.5, 0, 0.5)
+                transform *= Matrix.CreateRotationY(i * (float)Math.PI / 2f) * Matrix.CreateTranslation(0.5f, 0f, 0.5f);
+
+                m_blockMeshesByData[i].AppendModelMeshPart(modelMesh.MeshParts[0], boneAbsoluteTransform * transform, makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
+            }
+
+            // 物品栏网格：固定朝向，居中显示（不变）
+            m_standaloneBlockMesh.AppendModelMeshPart(modelMesh.MeshParts[0], boneAbsoluteTransform * Matrix.CreateTranslation(0f, -0.5f, 0f), makeEmissive: false, flipWindingOrder: false, doubleSided: false, flipNormals: false, Color.White);
             base.Initialize();
         }
 
         public override void GenerateTerrainVertices(BlockGeometryGenerator generator, TerrainGeometry geometry, int value, int x, int y, int z)
         {
-            generator.GenerateShadedMeshVertices(this, x, y, z, m_blockMesh, Color.White, null, null, geometry.GetGeometry(texture).SubsetOpaque);
+            int data = Terrain.ExtractData(value); // 提取存储的朝向信息 (0~3)
+            if (data < m_blockMeshesByData.Length)
+            {
+                // 使用普通不透明子集（SubsetOpaque），因为犀牛头是实心方块，不需要透明裁剪
+                generator.GenerateShadedMeshVertices(this, x, y, z, m_blockMeshesByData[data], Color.White, null, null, geometry.GetGeometry(texture).SubsetOpaque);
+            }
         }
 
+        // DrawBlock 保持不变（物品栏依然显示固定的 m_standaloneBlockMesh）
         public override void DrawBlock(PrimitivesRenderer3D primitivesRenderer, int value, Color color, float size, ref Matrix matrix, DrawBlockEnvironmentData environmentData)
         {
             BlocksManager.DrawMeshBlock(primitivesRenderer, m_standaloneBlockMesh, texture, color, size, ref matrix, environmentData);
         }
 
+       // 让玩家放置时，犀牛头的正面始终正对玩家
+        public override BlockPlacementData GetPlacementValue(SubsystemTerrain subsystemTerrain, ComponentMiner componentMiner, int value, TerrainRaycastResult raycastResult)
+        {
+            // 获取玩家视野朝向（前向向量）
+            Vector3 forward = Matrix.CreateFromQuaternion(componentMiner.ComponentCreature.ComponentCreatureModel.EyeRotation).Forward;
+
+            // 计算与四个世界轴方向（Z正、X正、Z负、X负）的点积，取最大值作为主朝向
+            float dotPositiveZ = Vector3.Dot(forward, Vector3.UnitZ);
+            float dotPositiveX = Vector3.Dot(forward, Vector3.UnitX);
+            float dotNegativeZ = Vector3.Dot(forward, -Vector3.UnitZ);
+            float dotNegativeX = Vector3.Dot(forward, -Vector3.UnitX);
+
+            // 映射规则（假设模型默认正面朝向 -Z 方向）：
+            // Data 0 = 朝 -Z (北) , Data 1 = 朝 -X (西), Data 2 = 朝 +Z (南), Data 3 = 朝 +X (东)
+            int data = 0;
+            if (dotPositiveZ == MathUtils.Max(dotPositiveZ, dotPositiveX, dotNegativeZ, dotNegativeX))
+            {
+                data = 0;
+            }
+            else if (dotPositiveX == MathUtils.Max(dotPositiveZ, dotPositiveX, dotNegativeZ, dotNegativeX))
+            {
+                data = 3;
+            }
+            else if (dotNegativeZ == MathUtils.Max(dotPositiveZ, dotPositiveX, dotNegativeZ, dotNegativeX))
+            {
+                data = 2;
+            }
+            else if (dotNegativeX == MathUtils.Max(dotPositiveZ, dotPositiveX, dotNegativeZ, dotNegativeX))
+            {
+                data = 1;
+            }
+
+            // 组装最终方块值：替换数据值（Data）为计算出的朝向
+            BlockPlacementData result = default;
+            result.Value = Terrain.ReplaceData(Terrain.ReplaceContents(RhinoHeadBlock.Index), data);
+            result.CellFace = raycastResult.CellFace;
+            return result;
+        }
     }
     //皮毛
     public class furBlock : SFlatBlock
