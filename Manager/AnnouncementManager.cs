@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -69,8 +69,6 @@ namespace HYKJ
 
         /// <summary>当前正在展示中的公告弹窗（防止自动弹窗与按钮弹窗叠窗；弹窗消失后由 Tick 清除）</summary>
         static Dialog m_showingDialog;
-
-        // ==================== 获取与解析 ====================
 
         /// <summary>
         /// 游戏加载时调用：在后台线程开始拉取远程公告，不阻塞加载。
@@ -160,8 +158,6 @@ namespace HYKJ
             return hash.ToString("x16");
         }
 
-        // ==================== 弹窗逻辑（须在 UI 线程调用） ====================
-
         /// <summary>
         /// 主界面每帧调用（ModLoader.AfterWidgetUpdate 中、且 widget 是 MainMenuScreen 时）。
         /// 判定基准是"进入主界面时的本地缓存快照"，而不是被本会话更新后的 Local，
@@ -230,16 +226,7 @@ namespace HYKJ
                 return;
             }
             MotdManager.CanShowBulletin = false;
-            DialogsManager.ShowDialog(
-                null,
-                new MessageDialog(
-                    LanguageControl.Get("ModGui", "2"),
-                    LanguageControl.Get("ModGui", "3"),
-                    LanguageControl.Ok,
-                    null,
-                    null
-                )
-            );
+            DialogsManager.ShowDialog(null, new MessageDialog(LanguageControl.Get("ModGui", "2"), LanguageControl.Get("ModGui", "3"), LanguageControl.Ok, null, null));
         }
 
         /// <summary>弹窗显示公告，并抑制游戏自带公告（避免两个弹窗叠在一起）</summary>
@@ -293,7 +280,7 @@ namespace HYKJ
                     Title = XmlUtils.GetAttributeValue<string>(node, "Title", string.Empty),
                     Date = XmlUtils.GetAttributeValue<string>(node, "Date", string.Empty),
                     Url = XmlUtils.GetAttributeValue<string>(node, "Url", string.Empty),
-                    Content = node.Element("Content")?.Value ?? string.Empty
+                    Content = (node.Element("Content")?.Value ?? string.Empty).Replace("\\n", "\n"),
                 };
                 Log.Information($"[HYKJ] 读取本地公告缓存: {Local}");
             }
@@ -316,7 +303,8 @@ namespace HYKJ
             XmlUtils.SetAttributeValue(node, "Title", info.Title);
             XmlUtils.SetAttributeValue(node, "Date", info.Date);
             XmlUtils.SetAttributeValue(node, "Url", info.Url);
-            node.Add(new XElement("Content", new XCData(info.Content ?? string.Empty)));
+            string safeContent = (info.Content ?? string.Empty).Replace("\n", "\\n");
+            node.Add(new XElement("Content", safeContent));
             xElement.Add(node);
         }
     }
