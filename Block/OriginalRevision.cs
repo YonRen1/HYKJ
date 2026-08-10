@@ -294,47 +294,6 @@ namespace HYKJ
                 }
             }
         }
-        //橡树叶
-        public class OakLeavesBlock : DeciduousLeavesBlock
-        {
-            public static int Index = 12;
-
-            public OakLeavesBlock()
-            : base(0f, 0.25f, 0.54f, 0.85f, BlockColorsMap.OakLeaves, new Color(230, 80, 0), new Color(255, 130, 20), 2f)
-            {
-            }
-
-            public override int GetFaceTextureSlot(int face, int value)
-            {
-                return DeciduousLeavesBlock.GetSeason(Terrain.ExtractData(value)) switch
-                {
-                    Season.Winter => 106,
-                    Season.Spring => 107,
-                    _ => base.GetFaceTextureSlot(face, value),
-                };
-            }
-            public override void GetDropValues(SubsystemTerrain subsystemTerrain, int oldValue, int newValue, int toolLevel, List<BlockDropValue> dropValues, out bool showDebris)
-            {
-                showDebris = true;
-                if (toolLevel < RequiredToolLevel)
-                {
-                    return;
-                }
-                if (Random.Float(0f, 1f) < 0.9f)
-                {
-                    return;
-                }
-                int num = Random.Int(1, 1);
-                for (int i = 0; i < num; i++)
-                {
-                    dropValues.Add(new BlockDropValue
-                    {
-                        Value = Terrain.MakeBlockValue(branchesBlock.Index),
-                        Count = 1
-                    });
-                }
-            }
-        }
         //土块滑落
         public class DirtBlock : CubeBlock
         {

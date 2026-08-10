@@ -43,15 +43,6 @@ namespace HYKJ
         {
         }
     }
-    //树枝
-    public class branchesBlock : SFlatBlock
-    {
-        public static int Index = 305;
-        public branchesBlock()
-           : base(37)
-        {
-        }
-    }
     //树皮
     public class barkBlock : SFlatBlock
     {
@@ -591,11 +582,6 @@ namespace HYKJ
            : base(63)
         {
         }
-    }
-    //烧制粘土
-    public class firing_clayBlock : CubeBlock
-    {
-        public static int Index = 343;
     }
     //粘土
     public class clay_Block : SFlatBlock

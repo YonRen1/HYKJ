@@ -31,10 +31,6 @@
          "bc"
          "a"
       </Recipe>
-      <!--木棍合成-->
-      <Recipe Result="StickBlock" ResultCount="1" RequiredHeatLevel="0" RequiredPlayerLevel="0" a="branchesBlock" b="Flint_processingBlock" Description="合成物品" >
-         "ab"
-      </Recipe>
       <!--大骨合成-->
       <Recipe Result="big_boneBlock" ResultCount="1" RequiredHeatLevel="0" RequiredPlayerLevel="0" a="boneBlock" Description="合成物品" >
          "aaa"
