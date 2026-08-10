@@ -1,5 +1,4 @@
 ﻿using System.Linq;
-using Random = Game.Random;
 using Engine.Graphics;
 using System.Collections.Generic;
 using System.Xml.Linq;
@@ -28,7 +27,6 @@ namespace HYKJ
 
         private SubsystemTimeOfDay m_subsystemTimeOfDay;
 
-        public SubsystemParticles m_subsystemParticles;
 
         public const string fName = "HYKJModLoader";
 
@@ -44,10 +42,7 @@ namespace HYKJ
             ModsManager.RegisterHook("AfterWidgetUpdate", this);
             ModsManager.RegisterHook("OnProjectLoaded", this);
             ModsManager.RegisterHook("TerrainContentsGenerator24Initialize", this);
-            ModsManager.RegisterHook("DeadBeforeDrops", this);
-            ModsManager.RegisterHook("OnMinerHit2", this);
 
-            CorpseManager.LoadConfig(); // 加载尸体配置
             AnnouncementManager.Initialize(); // 游戏加载时后台拉取远程公告
         }
 
@@ -68,9 +63,6 @@ namespace HYKJ
         public override void OnProjectLoaded(Project project)
         {
             //后续应尝试换成设置
-            //获取掉落物子系统对象
-            m_subsystemParticles = project.FindSubsystem<SubsystemParticles>(throwOnError: true);
-            //获取天数时长
             m_subsystemTimeOfDay = project.FindSubsystem<SubsystemTimeOfDay>(true);
             if (m_subsystemTimeOfDay.DayDuration != 1800f)
             {
@@ -216,85 +208,5 @@ namespace HYKJ
             }
         }
 
-        // ==================== 尸体/解剖系统 ====================
-
-        /// <summary>
-        /// 生物死亡时阻止立即掉落物品，改为尸体保留+解剖机制
-        /// </summary>
-        public override void DeadBeforeDrops(ComponentHealth componentHealth, ref KillParticleSystem killParticleSystem, ref bool dropAllItems)
-        {
-            ComponentPlayer player = componentHealth.Entity.FindComponent<ComponentPlayer>();
-            if (player != null) return;
-
-            dropAllItems = false;
-
-            // 从配置文件获取腐烂时间和解剖刀数（按实体模板名匹配）
-            string templateName = componentHealth.Entity.ValuesDictionary.DatabaseObject.Name;
-            CorpseManager.CreatureCfg cfg = CorpseManager.GetCreatureConfig(componentHealth.Entity);
-            int hitsNeeded = CorpseManager.CalculateHitsNeeded(componentHealth, componentHealth.Entity);
-            float naturalDecay = cfg.CorpseDuration > 0f ? cfg.CorpseDuration : 120f;
-
-            CorpseManager.Register(
-                componentHealth.Entity, hitsNeeded, naturalDecay,
-                componentHealth.DeathTime ?? 0f
-            );
-
-            componentHealth.CorpseDuration = float.MaxValue;
-
-            if (killParticleSystem == null)
-            {
-                Vector3 pos = componentHealth.Entity.FindComponent<ComponentBody>()?.Position ?? Vector3.Zero;
-                killParticleSystem = new KillParticleSystem(
-                    componentHealth.Project.FindSubsystem<SubsystemTerrain>(throwOnError: false),
-                    pos + new Vector3(0f, 0.5f, 0f), 1.5f
-                );
-            }
-
-            Log.Information($"[HYKJ] 尸体注册: {templateName}, 需解剖{hitsNeeded}刀, 腐烂{naturalDecay}秒");
-        }
-
-        /// <summary>
-        /// 玩家攻击命中时检测是否在解剖尸体
-        /// </summary>
-        public override void OnMinerHit2(ComponentMiner componentMiner,
-            ComponentBody componentBody,
-            Vector3 hitPoint,
-            Vector3 hitDirection,
-            ref int durabilityReduction,
-            ref Attackment attackment)
-        {
-            if (componentBody == null || componentBody.Entity == null) return;
-            if (!CorpseManager.IsCorpse(componentBody.Entity)) return;
-
-            int activeValue = componentMiner.ActiveBlockValue;
-            if (activeValue == 0) return;
-            int blockIndex = Terrain.ExtractContents(activeValue);
-
-            // 只有配置表中的解剖工具才能解剖
-            if (!CorpseManager.IsDissectionTool(blockIndex)) return;
-
-            // 执行解剖
-            SubsystemTerrain terrain = componentMiner.Project.FindSubsystem<SubsystemTerrain>(false);
-            int remaining = CorpseManager.Dissect(componentBody.Entity, blockIndex, terrain, hitPoint);
-
-            // 消耗工具耐久
-            durabilityReduction = 1;
-
-            // 显示进度信息
-            ComponentPlayer componentPlayer = componentMiner.ComponentPlayer;
-            if (componentPlayer != null)
-            {
-                if (remaining == 0)
-                {
-                    componentPlayer.ComponentGui.DisplaySmallMessage(
-                        "解剖完成！", Color.Green, blinking: true, playNotificationSound: true);
-                }
-                else
-                {
-                    componentPlayer.ComponentGui.DisplaySmallMessage(
-                        $"解剖中... 还需{remaining}刀", Color.White, blinking: false, playNotificationSound: false);
-                }
-            }
-        }
     }
 }
